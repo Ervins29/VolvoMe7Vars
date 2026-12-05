@@ -1,0 +1,7 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Me7Vars.Cli/Me7Vars.Cli.csproj" />
+    <Project Path="src/Me7Vars.Core/Me7Vars.Core.csproj" />
+    <Project Path="src/Me7Vars.Gui/Me7Vars.Gui.csproj" />
+  </Folder>
+</Solution>
