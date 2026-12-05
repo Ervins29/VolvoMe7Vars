@@ -11,8 +11,8 @@ Logging a different software with the wrong file gives you garbage. `me7vars` bu
 
 ## Quick start
 ```
-dotnet build -c Release
-me7vars my_car.bin                       -> my_car.ecu  (+ my_car_report.csv)
+dotnet build -c Release                  (builds the whole solution, Me7Vars.slnx)
+src\Me7Vars.Cli\bin\Release\net10.0\me7vars my_car.bin -> my_car.ecu  (+ my_car_report.csv)
 VolvoLogger.exe -f P2 --variables my_car.ecu -o log.csv
 ```
 Read your flash with VolvoTools (VolvoFlasher) or any other reader, run `me7vars` on it, and pass the `.ecu`
@@ -21,9 +21,8 @@ lists them).
 
 ## GUI
 ```
-dotnet build Gui -c Release
-Guiin\Release
-et10.0-windows\me7vars-gui.exe [my_car.bin]
+dotnet build -c Release
+src\Me7Vars.Gui\bin\Release\net10.0-windows\me7vars-gui.exe [my_car.bin]
 ```
 `me7vars-gui` does the same analysis with a window to pick the variables:
 
@@ -109,7 +108,7 @@ references/
     something.a2l
 ```
 The bin is matched to the A2L by file name, or taken as the only .bin in that folder.
-Everything under `references/` is copied next to the exe on build. At run time the program searches
+Everything under `references/` is copied next to both exes on build. At run time the program searches
 `references/` next to the exe, then in the current folder. Every reference is tried and the one with the
 most matching code wins (with several references, it prints a score for each). A new reference for another
 Volvo software (S60R/V70R ME7.0.1, P80 T5 …) makes that family work.
@@ -129,16 +128,36 @@ Volvo software (S60R/V70R ME7.0.1, P80 T5 …) makes that family work.
 - Not yet checked against a live VolvoLogger log. A first log of `nmot_w`, `rl_w`, `ps_w` and `tmot` at idle and
   on a pull is the quickest sanity check: rpm matching the dash, `ps_w` close to ambient (~1000 hPa) with the engine off, sensible coolant temperature.
 
-## Files
+## Solution layout
+`Me7Vars.slnx` holds three projects under `src/`. Settings shared by all of them are in `src/Directory.Build.props`.
+
+| Project | What it is |
+|---|---|
+| `Me7Vars.Core` | Class library: everything that gets the data. Public models and interfaces, one implementation class per interface |
+| `Me7Vars.Cli` | `me7vars` command-line tool; `Program.cs` parses options and composes the Core implementations |
+| `Me7Vars.Gui` | `me7vars-gui` WinForms app; `Program.cs` is the composition root, the form depends only on Core interfaces |
+
+Core interfaces (`Abstractions/Interfaces.cs`) and the class that implements each:
+
+| Interface | Implementation | Does |
+|---|---|---|
+| `IReferenceSource` | `FolderReferenceSource`, `FixedReferenceSource` | finds bin + A2L pairs under `references/` / uses an explicit pair |
+| `IFlashLoader` | `FlashLoader` | reads a flash, padding it to 1 MB |
+| `IA2lReader` | `A2lReader` | ASAP2 reader: MEASUREMENT + linear COMPU_METHOD (factor/offset/unit), CHARACTERISTIC addresses |
+| `IFlashAnalyzer` | `FlashAnalyzer` | disassembles the target, aligns it with every reference, returns the variables found per reference |
+| `IEcuWriter` / `IEcuReader` | `EcuWriter` / `EcuReader` | VolvoLogger `.ecu` file |
+| `IReportWriter` | `CsvReportWriter` | CSV report of every variable found |
+| `ILoggingSetProvider` | `DefaultLoggingSet` | the default ~40 variable logging set |
+
+Internal to Core:
+
 | File | What it does |
 |---|---|
-| `C166.cs` | C166 decoder (length, masked bytes, address operands), `Image`: DPP detection, linear sweep, EXTP/EXTS, physical address resolution |
-| `A2l.cs` | ASAP2 reader: MEASUREMENT + linear COMPU_METHOD (factor/offset/unit), CHARACTERISTIC addresses |
-| `Transfer.cs` | Alignment: unique 8-instruction masked seeds, extended both ways; votes reference → target addresses |
-| `Finder.cs` | One result per measurement: bit flags, direct votes, region/shift sanity checks, neighbour inference, arrays, collisions |
-| `References.cs` | finds bin + A2L pairs under `references/`, runs each against the target |
-| `EcuFile.cs` | `.ecu` writer (VolvoLogger format), `.ecu` reader, CSV report, default logging set |
-| `Program.cs` | CLI |
-| `Gui/` | WinForms GUI (`me7vars-gui`); compiles the files above except `Program.cs` |
+| `Disassembly/C166.cs` | C166 decoder (length, masked bytes, address operands), `Image`: DPP detection, linear sweep, EXTP/EXTS, physical address resolution |
+| `Analysis/Transfer.cs` | Alignment: unique 8-instruction masked seeds, extended both ways; votes reference → target addresses |
+| `Analysis/Finder.cs` | One result per measurement: bit flags, direct votes, region/shift sanity checks, neighbour inference, arrays, collisions |
+
+GUI: `Views/` (`MainForm`, `VariableGrid`), `Models/` (`VariableSelection`, `VariableQuery`, `VariableRow`, `Visibility`),
+`Services/` (`EcuExport`, `EcuImport`).
 
 .NET 10, no NuGet packages (`nuget.config` turns package sources off so it builds offline; delete it if you add packages).
