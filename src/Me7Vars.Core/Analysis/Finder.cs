@@ -1,25 +1,10 @@
 using System.Text.RegularExpressions;
+using Me7Vars.Core.Disassembly;
 
-namespace Me7Vars;
-
-public enum Conf { Low = 0, Inferred = 1, Medium = 2, High = 3 }
-
-public sealed class Found
-{
-    public required string Name { get; init; }
-    public required int Addr { get; init; }
-    public required int Bitmask { get; init; }
-    public required Conf Conf { get; set; }
-    public required string Votes { get; init; }
-    public required int RefAddr { get; init; }
-    public required Measurement Meas { get; init; }
-    public string Note { get; set; } = "";
-}
-
-public sealed record Stats(int Aligned, int RefInsns, int TgtInsns);
+namespace Me7Vars.Core.Analysis;
 
 /// <summary>Turns alignment votes into one result per A2L measurement, with confidence.</summary>
-public static class Finder
+internal static class Finder
 {
     public static string Region(int a) =>
         a >= 0xF000 && a < 0x10000 ? "iram" :

@@ -2,15 +2,10 @@ using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
 
-namespace Me7Vars;
-
-/// <summary>One A2L MEASUREMENT (RAM variable).</summary>
-public sealed record Measurement(
-    string Name, string Desc, string Type, int Addr, int Bitmask,
-    double Factor, double Offset, string Unit, int Size, bool Signed);
+namespace Me7Vars.Core.A2l;
 
 /// <summary>Minimal ASAP2 reader: COMPU_METHOD (linear RAT_FUNC), MEASUREMENT, CHARACTERISTIC.</summary>
-public static class A2l
+public sealed class A2lReader : IA2lReader
 {
     static readonly Regex Token = new("\"[^\"]*\"|\\S+", RegexOptions.Compiled);
     static readonly Regex Coeffs = new(@"COEFFS\s+(\S+)\s+(\S+)\s+(\S+)\s+(\S+)\s+(\S+)\s+(\S+)", RegexOptions.Compiled);
@@ -29,7 +24,7 @@ public static class A2l
     static double D(string s) => double.Parse(s, NumberStyles.Float, CultureInfo.InvariantCulture);
     static int Hex(string s) => Convert.ToInt32(s.StartsWith("0x", StringComparison.OrdinalIgnoreCase) ? s[2..] : s, 16);
 
-    public static (Dictionary<string, Measurement> Meas, Dictionary<string, int> Chars) Parse(string path)
+    public A2lData Read(string path)
     {
         var text = Encoding.Latin1.GetString(File.ReadAllBytes(path)).Replace("\r", "");
 
@@ -77,6 +72,6 @@ public static class A2l
                 try { chars[tk[0]] = Hex(tk[3]); } catch (FormatException) { }
             }
         }
-        return (meas, chars);
+        return new A2lData(meas, chars);
     }
 }

@@ -1,7 +1,9 @@
-namespace Me7Vars;
+using Me7Vars.Core.Disassembly;
+
+namespace Me7Vars.Core.Analysis;
 
 /// <summary>Insertion-ordered counter; <see cref="MostCommon"/> breaks ties by first insertion.</summary>
-public sealed class Counter<T> where T : notnull
+internal sealed class Counter<T> where T : notnull
 {
     readonly Dictionary<T, int> _c = new();
     public void Add(T key) => _c[key] = _c.TryGetValue(key, out var v) ? v + 1 : 1;
@@ -18,7 +20,7 @@ public sealed class Counter<T> where T : notnull
 /// Aligns a reference and a target image on masked C166 code (unique seed windows,
 /// extended in both directions) and lets every aligned pair vote on data addresses.
 /// </summary>
-public static class Transfer
+internal static class Transfer
 {
     public const int K = 8;   // seed window length in instructions
 

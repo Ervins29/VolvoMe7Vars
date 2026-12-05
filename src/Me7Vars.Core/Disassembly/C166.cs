@@ -1,23 +1,23 @@
-namespace Me7Vars;
+namespace Me7Vars.Core.Disassembly;
 
-public enum OpKind { Mem, Imm, Idx, CAddr, Bit, Ext }
+internal enum OpKind { Mem, Imm, Idx, CAddr, Bit, Ext }
 
 /// <summary>Operand carrying an address or immediate. <c>Extra</c>: opcode / segment / bit number (-1 = none).</summary>
-public readonly record struct Operand(OpKind Kind, int Value, int Extra);
+internal readonly record struct Operand(OpKind Kind, int Value, int Extra);
 
-public enum RefKind { Mem, Imm, Idx, Bit }
+internal enum RefKind { Mem, Imm, Idx, Bit }
 
 /// <summary>Data address an instruction touches, resolved to a physical (A2L style) address.</summary>
-public readonly record struct DataRef(RefKind Kind, int Addr, int Q);
+internal readonly record struct DataRef(RefKind Kind, int Addr, int Q);
 
 /// <summary>One decoded instruction. <c>Masked</c> packs length + bytes with addresses/immediates zeroed.</summary>
-public sealed record Insn(int Pc, int Len, ulong Masked, Operand[] Ops, DataRef[] Refs);
+internal sealed record Insn(int Pc, int Len, ulong Masked, Operand[] Ops, DataRef[] Refs);
 
 /// <summary>
 /// Minimal C166/C167 decoder: instruction length plus the operand fields that carry addresses.
 /// No mnemonics - just enough to align two programs and read their data references.
 /// </summary>
-public static class C166
+internal static class C166
 {
     static readonly HashSet<int> L4 = new();
     static readonly HashSet<int> MemOps = new();
@@ -111,7 +111,7 @@ public static class C166
 }
 
 /// <summary>A flash image disassembled by linear sweep over the code ranges.</summary>
-public sealed class Image
+internal sealed class Image
 {
     public byte[] Data { get; }
     public int[] Dpp { get; }
