@@ -19,6 +19,27 @@ Read your flash with VolvoTools (VolvoFlasher) or any other reader, run `me7vars
 to VolvoLogger with `--variables`. Pick `-f` to match your car (`P80`, `P2`, `P2_250`, … — `VolvoLogger --help`
 lists them).
 
+## GUI
+```
+dotnet build Gui -c Release
+Guiin\Release
+et10.0-windows\me7vars-gui.exe [my_car.bin]
+```
+`me7vars-gui` does the same analysis with a window to pick the variables:
+
+- **Flash file**: browse, type a path and press Enter, or drop a `.bin` on the window. Every reference is tried.
+- **Reference**: `Auto` shows the reference with the most matching code; pick another to see its results.
+  The line below says which reference (bin + A2L) is in use, how much code lined up and how many
+  variables were found at each confidence, with the score of every reference when there are several.
+- **List**: every A2L measurement with its address in your flash, confidence, votes, reference address and shift.
+  Search matches name, description, unit, address and note (Ctrl+F; several words must all match).
+  `Show` filters by confidence and can include the variables that weren't found. Click a column header to sort.
+- **Selection**: tick the Log box, double-click a row, or select rows and press Space. The default logging set
+  is selected after the first analysis; `Add logging set`, `Clear selection`, `Load .ecu…` (or drop an `.ecu`)
+  change it. The Comment column is what goes into the .ecu and can be edited.
+- **Create .ecu…** (Ctrl+S) writes the selected variables in the order they were picked, after warning about
+  low-confidence, inferred or not-found ones. **Save report…** writes the CSV report.
+
 ## Output: the .ecu file
 ```
 Name            , Address  , Size , Bitmask , Unit       , Signed , I , Factor      , Offset  , Comment
@@ -116,6 +137,8 @@ Volvo software (S60R/V70R ME7.0.1, P80 T5 …) makes that family work.
 | `Transfer.cs` | Alignment: unique 8-instruction masked seeds, extended both ways; votes reference → target addresses |
 | `Finder.cs` | One result per measurement: bit flags, direct votes, region/shift sanity checks, neighbour inference, arrays, collisions |
 | `References.cs` | finds bin + A2L pairs under `references/`, runs each against the target |
-| `Program.cs` | CLI, `.ecu` writer (VolvoLogger format) and report |
+| `EcuFile.cs` | `.ecu` writer (VolvoLogger format), `.ecu` reader, CSV report, default logging set |
+| `Program.cs` | CLI |
+| `Gui/` | WinForms GUI (`me7vars-gui`); compiles the files above except `Program.cs` |
 
 .NET 10, no NuGet packages (`nuget.config` turns package sources off so it builds offline; delete it if you add packages).
