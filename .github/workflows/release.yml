@@ -1,0 +1,40 @@
+# Builds the GUI as a single self-contained exe and attaches it to a GitHub release.
+# Runs when a release is published whose target is master (tag e.g. v1.2.0 -> version 1.2.0).
+name: release
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  gui:
+    if: github.event.release.target_commitish == 'master'
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name }}
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Publish
+        shell: pwsh
+        run: |
+          $version = '${{ github.event.release.tag_name }}' -replace '^v', ''
+          # nuget.config clears the package sources (offline builds); a self-contained
+          # publish needs the runtime packs, so restore them from nuget.org here
+          dotnet publish src/Me7Vars.Gui -c Release -r win-x64 --self-contained `
+            -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true `
+            -p:EnableCompressionInSingleFile=true -p:DebugType=none -p:Version=$version `
+            --source https://api.nuget.org/v3/index.json -o publish
+
+      - name: Upload to release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload '${{ github.event.release.tag_name }}' publish/me7vars-gui.exe --clobber
