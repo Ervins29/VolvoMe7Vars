@@ -54,6 +54,10 @@ public static class References
                                .Equals(Path.GetFullPath(dir).TrimEnd(Path.DirectorySeparatorChar), StringComparison.OrdinalIgnoreCase)
                     ? Path.GetFileNameWithoutExtension(a2l)
                     : Path.GetFileName(folder);
+                // the same pair copied next to the exe and present in the current folder counts once
+                if (list.Any(r => r.Name.Equals(name, StringComparison.OrdinalIgnoreCase) &&
+                                  Path.GetFileName(r.BinPath).Equals(Path.GetFileName(bin), StringComparison.OrdinalIgnoreCase) &&
+                                  new FileInfo(r.BinPath).Length == new FileInfo(bin).Length)) continue;
                 list.Add(new Reference(name, bin, a2l));
             }
         }
