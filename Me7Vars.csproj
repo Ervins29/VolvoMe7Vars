@@ -9,6 +9,12 @@
     <RootNamespace>Me7Vars</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
+    <!-- the GUI is its own project and compiles the shared sources itself -->
+    <Compile Remove="Gui\**" />
+    <None Remove="Gui\**" />
+    <EmbeddedResource Remove="Gui\**" />
+  </ItemGroup>
+  <ItemGroup>
     <!-- reference pairs (bin + A2L) are copied next to the exe and picked up automatically -->
     <None Include="references\**\*" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>

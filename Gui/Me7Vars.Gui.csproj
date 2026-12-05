@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <AssemblyName>me7vars-gui</AssemblyName>
+    <RootNamespace>Me7Vars.Gui</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- the analysis code is shared with the CLI; Program.cs is the CLI entry point -->
+    <Compile Include="..\*.cs" Exclude="..\Program.cs" />
+    <!-- reference pairs (bin + A2L) are copied next to the exe and picked up automatically -->
+    <None Include="..\references\**\*" Link="references\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>
